@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shelf Stock Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="page">
+        <header class="header">
+            <div class="brand">
+                <div class="logo">🛒</div>
+                <h1>Shelf Stock Detector</h1>
+            </div>
+            <p class="subtitle">Detect items and flag out-of-stock on retail shelves</p>
+        </header>
+
+        <main class="content">
+            <div class="card">
+                <div class="tabs">
+                    <button class="tab active" id="tab-upload" onclick="switchTab('upload')">Upload</button>
+                    <button class="tab" id="tab-scan" onclick="switchTab('scan')">Scan</button>
+                </div>
+
+                <div class="tab-panels">
+                    <!-- Upload Panel -->
+                    <section class="tab-panel" id="panel-upload" style="display:block;">
+                        <form class="form" action="/" method="POST" enctype="multipart/form-data">
+                            <label class="file-drop">
+                                <input type="file" name="file" accept="image/*" required onchange="previewImage(event, 'upload-preview')">
+                                <div class="file-drop-inner">
+                                    <div class="icon">📷</div>
+                                    <div>
+                                        <div class="file-title">Click to choose an image</div>
+                                        <div class="file-hint">JPEG/PNG. Large images are fine.</div>
+                                    </div>
+                                </div>
+                            </label>
+                            <div class="actions">
+                                <button type="submit" class="btn btn-primary">Upload</button>
+                            </div>
+                        </form>
+                        {% if uploaded_image %}
+                        <div class="preview">
+                            <img id="upload-preview" src="{{ uploaded_image }}" alt="Uploaded image preview">
+                        </div>
+                        <form action="/predict" method="POST" class="actions">
+                            <button type="submit" class="btn btn-success">Predict</button>
+                        </form>
+                        {% else %}
+                        <div class="preview">
+                            <img id="upload-preview" alt="Uploaded image preview" style="display:none;">
+                        </div>
+                        {% endif %}
+                    </section>
+
+                    <!-- Scan Panel -->
+                    <section class="tab-panel" id="panel-scan" style="display:none;">
+                        <!-- Simpler, widely compatible approach: use file input with camera capture -->
+                        <form class="form" action="/" method="POST" enctype="multipart/form-data">
+                            <label class="file-drop">
+                                <input type="file" name="file" accept="image/*" capture="environment" required onchange="previewImage(event, 'scan-preview')">
+                                <div class="file-drop-inner">
+                                    <div class="icon">📱</div>
+                                    <div>
+                                        <div class="file-title">Use phone camera to scan a shelf</div>
+                                        <div class="file-hint">Opens the rear camera on mobile</div>
+                                    </div>
+                                </div>
+                            </label>
+                            <div class="actions">
+                                <button type="submit" class="btn btn-primary">Upload Capture</button>
+                            </div>
+                        </form>
+                        <div class="preview">
+                            <img id="scan-preview" alt="Camera capture preview" style="display:none;">
+                        </div>
+                        {% if uploaded_image %}
+                        <form action="/predict" method="POST" class="actions">
+                            <button type="submit" class="btn btn-success">Predict</button>
+                        </form>
+                        {% endif %}
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <span>Powered by YOLOv8</span>
+        </footer>
+    </div>
+
+    <div id="loading" class="loading" style="display:none;">
+        <div class="loading-card">
+            <div class="spinner" aria-hidden="true"></div>
+            <div class="loading-text">Processing image…</div>
+            <div class="loading-hint">This can take a few seconds on first run.</div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(name) {
+            const isUpload = name === 'upload';
+            document.getElementById('tab-upload').classList.toggle('active', isUpload);
+            document.getElementById('tab-scan').classList.toggle('active', !isUpload);
+            document.getElementById('panel-upload').style.display = isUpload ? 'block' : 'none';
+            document.getElementById('panel-scan').style.display = isUpload ? 'none' : 'block';
+        }
+
+        function previewImage(evt, imgId) {
+            const file = evt.target.files && evt.target.files[0];
+            const img = document.getElementById(imgId);
+            if (!file || !img) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                img.src = e.target.result;
+                img.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Show loading overlay on any form submit and disable buttons
+        function attachLoadingOnSubmit() {
+            const forms = document.querySelectorAll('form');
+            forms.forEach(f => {
+                f.addEventListener('submit', function () {
+                    const overlay = document.getElementById('loading');
+                    if (overlay) overlay.style.display = 'grid';
+                    document.querySelectorAll('button').forEach(b => b.disabled = true);
+                });
+            });
+        }
+
+        // Initialize
+        attachLoadingOnSubmit();
+    </script>
+</body>
+</html>
+
+
+
+
+
+

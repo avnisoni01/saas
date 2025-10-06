@@ -1,0 +1,9 @@
+flask==3.0.3
+flask-cors==4.0.1
+ultralytics==8.3.32
+opencv-python==4.10.0.84
+numpy==2.1.2
+# Torch: CPU-only by default below. If you have an NVIDIA GPU, see README for GPU wheels.
+torch==2.4.1+cpu
+torchvision==0.19.1+cpu
+--extra-index-url https://download.pytorch.org/whl/cpu

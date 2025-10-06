@@ -1,0 +1,11 @@
+best.pt 
+runs/ 
+datasets/ 
+data/ 
+__pycache__/ 
+*.jpg 
+*.png 
+*.zip 
+*.yaml 
+*.pt 
+dataset/ 
